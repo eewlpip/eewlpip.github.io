@@ -84,7 +84,6 @@
     <input type="text" id="keyInput" placeholder="请输入购买后获得的卡密" autocomplete="off">
     <div class="err" id="keyErr"></div>
     <button class="btn" id="unlockBtn">解锁开始定制</button>
-    <p class="hint">演示版卡密：<b>DEMO-2027</b>（正式版为一单一密、核销后失效）</p>
   </section>
 
   <div id="tool" class="hidden">
@@ -2242,11 +2241,20 @@ $("#animVideoBtn").onclick=()=>exportAnimVideo();
 /* ---------- 卡密解锁（演示） ---------- */
 let thumbsBuilt=false;
 function unlock(){
-if($("#keyInput").value.trim().toUpperCase()==="DEMO-2027"){
+const k=$("#keyInput").value.trim().toUpperCase();
+const now=Date.now();
+let ok=false;
+if(k==="HBS-YVO8NXHN"){ ok=now<new Date("2027-03-01T00:00:00+08:00").getTime(); }
+else if(k==="HB7-RZRCRPT2"){
+  let t=+localStorage.getItem("hb_week_first")||0;
+  if(!t){t=now;localStorage.setItem("hb_week_first",String(t));}
+  ok=now-t<7*24*3600*1000;
+}
+if(ok){
 $("#lockCard").classList.add("hidden");$("#tool").classList.remove("hidden");
 if(!thumbsBuilt){buildTplThumbs();thumbsBuilt=true;}
 preview();animKick();toast("解锁成功，开始定制吧");
-}else{$("#keyErr").textContent="卡密不正确，请核对后重试";}
+}else{$("#keyErr").textContent="卡密不正确或已过期，请核对后重试";}
 }
 $("#unlockBtn").onclick=unlock;
 $("#keyInput").addEventListener("keydown",e=>{if(e.key==="Enter")unlock();});
@@ -2261,28 +2269,8 @@ b.classList.toggle("on",b.dataset.font===state.font));
 buildChips();buildSlotBtns();buildStickerPalette();buildCustomPalette();syncScale();
 syncUIFromState();syncAnimUI();buildDynList();preview();renderChecks(false);snapshot();
 
-/* 测试钩子：?demo=1 自动解锁载入测试图；?test=1 输出导出核查 */
+/* 内部测试接口（无 URL 解锁参数） */
 window.__tool={state,TPLS,vertChars,syncDirSegs,renderDesign,renderBubble,renderPreview,exportSet,selectTpl,resetForTpl,runChecks,renderChecks,makeCanvas,moduleBBox,snapshot,restore,hist,saveDraft,loadDraft,drawAnim,animParticles,parseGIF,importDynAsset,exportAnimSeq,exportAnimVideo,dynFrame,animAnyOn};
-const params=new URLSearchParams(location.search);
-if(params.has("demo")||params.has("test")){
-$("#keyInput").value="DEMO-2027";unlock();
-const tc=document.createElement("canvas");tc.width=700;tc.height=700;
-const g=tc.getContext("2d");const gr=g.createLinearGradient(0,0,700,700);
-gr.addColorStop(0,"#ffd9a0");gr.addColorStop(1,"#ff9e7a");g.fillStyle=gr;g.fillRect(0,0,700,700);
-drawSheep(g,350,380,2.6,"#ffffff","#f2c894");
-const img=new Image();
-img.onload=async()=>{
-state.photos=state.photos.map(()=>({img,dx:0,dy:0,scale:1}));
-state.rights=true;$("#rightsToggle").checked=true;
-buildSlotBtns();preview();
-if(params.has("test")){
-const set=await exportSet();
-const d=document.createElement("div");d.id="testResult";
-d.textContent="TEST:"+set.map(f=>f.name+" "+f.blob.size+"B").join(" | ");
-document.body.appendChild(d);
-}};
-img.src=tc.toDataURL();
-}
 </script>
 </body>
 </html>
