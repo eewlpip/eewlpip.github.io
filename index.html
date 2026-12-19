@@ -2250,6 +2250,11 @@ else if(k==="HB7-RZRCRPT2"){
   if(!t){t=now;localStorage.setItem("hb_week_first",String(t));}
   ok=now-t<7*24*3600*1000;
 }
+else if(k==="HBT-Z4EP3JQW"){
+  let t=+localStorage.getItem("hb_trial_first")||0;
+  if(!t){t=now;localStorage.setItem("hb_trial_first",String(t));}
+  ok=now-t<24*3600*1000;
+}
 if(ok){
 $("#lockCard").classList.add("hidden");$("#tool").classList.remove("hidden");
 if(!thumbsBuilt){buildTplThumbs();thumbsBuilt=true;}
